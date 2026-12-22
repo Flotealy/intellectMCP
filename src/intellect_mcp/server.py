@@ -24,8 +24,10 @@ MCP server for INTellect (https://intellect.clubcode.fr), the collaborative cour
 
 Authentication modes:
 - Works out of the box in unauthenticated Guest mode (read-only public access via /api/auth/guest).
-- For write operations (creating/editing/renaming/moving/deleting folders, materials, QCMs, uploads, PRs, collections, annotations, comments), authenticate with email + password using `auth_login` or by setting INTELLECT_EMAIL and INTELLECT_PASSWORD (or LOGIN and PASSWORD) in the environment.
-- Email OTP login, profile editing, and password management are intentionally not exposed.
+- For write operations (creating/editing/renaming/moving/deleting folders, materials, QCMs, uploads, PRs, collections, annotations, comments), authenticate either:
+  1. With email + password using `auth_login` (or INTELLECT_EMAIL / INTELLECT_PASSWORD env vars), OR
+  2. With an email verification code using `auth_request_code(email)` followed by `auth_verify_code(email, code)`.
+- Profile editing and password management are intentionally not exposed.
 
 Content management workflow:
 - Use `browse_root`, `browse_path`, `get_directory_tree`, and `search` to explore folders and materials.

@@ -23,6 +23,22 @@ def register(mcp: MCPServer, client: IntellectClient) -> None:
         return await client.login(email, password)
 
     @mcp.tool()
+    async def auth_request_code(email: str) -> dict[str, Any]:
+        """Request an 8-character login verification code sent by email (POST /api/auth/request-code).
+
+        Follow up with `auth_verify_code(email, code)` once the user receives the code.
+        """
+        return await client.request_login_code(email)
+
+    @mcp.tool()
+    async def auth_verify_code(email: str, code: str) -> dict[str, Any]:
+        """Verify an email login code and start an authenticated session (POST /api/auth/verify-code).
+
+        The code is normalized automatically (trimmed, uppercased, hyphens/spaces removed).
+        """
+        return await client.verify_login_code(email, code)
+
+    @mcp.tool()
     async def auth_guest() -> dict[str, Any]:
         """Start an unauthenticated Guest session for read-only public access."""
         return await client.use_guest()

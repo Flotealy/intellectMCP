@@ -133,3 +133,40 @@ async def test_switch_between_login_guest_and_logout() -> None:
         assert st_out["authenticated"] is False
     finally:
         await client.aclose()
+
+
+@pytest.mark.asyncio
+async def test_email_code_login_flow() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/auth/request-code":
+            body = json.loads(request.content)
+            assert body == {"email": "bob@example.test"}
+            return httpx.Response(200, json={"message": "Code sent"})
+        if request.url.path == "/api/auth/verify-code":
+            body = json.loads(request.content)
+            assert body == {"email": "bob@example.test", "code": "AB23CD45"}
+            return httpx.Response(
+                200,
+                json={
+                    "access_token": "otp-tok-1",
+                    "user": {"id": "u-2", "email": "bob@example.test", "role": "student"},
+                },
+            )
+        return httpx.Response(404)
+
+    client = IntellectClient(
+        base_url="https://example.test",
+        email="",
+        password="",
+        transport=httpx.MockTransport(handler),
+    )
+    try:
+        req = await client.request_login_code("  bob@example.test ")
+        assert req == {"message": "Code sent"}
+
+        st = await client.verify_login_code("bob@example.test", " ab23-cd45 ")
+        assert st["authenticated"] is True
+        assert st["mode"] == "authenticated"
+        assert st["user"]["email"] == "bob@example.test"
+    finally:
+        await client.aclose()

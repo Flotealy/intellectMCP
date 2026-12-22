@@ -115,7 +115,7 @@ class IntellectClient:
         self._http = None
 
     # ------------------------------------------------------------------
-    # Authentication (Guest & Email+Password only — no OTP/profile edits)
+    # Authentication (Guest, Email+Password, and Email OTP code)
     # ------------------------------------------------------------------
 
     def status(self) -> dict[str, Any]:
@@ -162,6 +162,45 @@ class IntellectClient:
             # Remember credentials in memory for automatic re-login if refresh token expires.
             self._configured_email = email
             self._configured_password = password
+            return self.status()
+
+    async def request_login_code(self, email: str) -> dict[str, Any]:
+        """Request an 8-character login code sent by email (POST /api/auth/request-code)."""
+        cleaned_email = email.strip()
+        if not cleaned_email:
+            raise IntellectAPIError(400, "Email is required.")
+
+        http = self._get_http()
+        resp = await http.post("/auth/request-code", json={"email": cleaned_email})
+        return self._parse_json_or_raise(resp)
+
+    async def verify_login_code(self, email: str, code: str) -> dict[str, Any]:
+        """Verify an email login code and start an authenticated session (POST /api/auth/verify-code)."""
+        cleaned_email = email.strip()
+        normalized_code = code.strip().upper().replace("-", "").replace(" ", "")
+        if not cleaned_email or not normalized_code:
+            raise IntellectAPIError(400, "Both email and verification code are required.")
+
+        async with self._auth_lock:
+            http = self._get_http()
+            http.cookies.clear()
+            resp = await http.post(
+                "/auth/verify-code",
+                json={"email": cleaned_email, "code": normalized_code},
+            )
+            data = self._parse_json_or_raise(resp)
+            token = data.get("access_token")
+            if not token:
+                raise IntellectAPIError(
+                    500, "Verify-code response did not include an access_token."
+                )
+            self.session = SessionState(
+                mode="authenticated",
+                access_token=token,
+                user=data.get("user"),
+            )
+            self._configured_email = cleaned_email
+            self._configured_password = None
             return self.status()
 
     async def use_guest(self) -> dict[str, Any]:
@@ -348,8 +387,8 @@ class IntellectClient:
             raise IntellectAPIError(
                 401,
                 "This operation requires an authenticated user account. "
-                "Call `auth_login` with email and password, or set "
-                "INTELLECT_EMAIL and INTELLECT_PASSWORD in the environment.",
+                "Call `auth_login` (email + password) or `auth_request_code` + `auth_verify_code` "
+                "(email code), or set INTELLECT_EMAIL and INTELLECT_PASSWORD in the environment.",
             )
 
         http = self._get_http()

@@ -48,8 +48,8 @@ async def test_all_tools_registered_and_no_profile_or_password_tools() -> None:
         assert len(tools) >= 100
         assert len(names) == len(tools)
 
-        # Ensure forbidden profile/password/OTP tools are NOT exposed
-        forbidden_substrings = ("password", "otp", "verify_code", "request_code", "magic_link", "patch_me", "delete_me", "onboard")
+        # Ensure forbidden profile/password tools are NOT exposed
+        forbidden_substrings = ("password", "magic_link", "patch_me", "delete_me", "onboard")
         for name in names:
             for bad in forbidden_substrings:
                 assert bad not in name, f"Unexpected tool exposed: {name}"
@@ -58,6 +58,8 @@ async def test_all_tools_registered_and_no_profile_or_password_tools() -> None:
         expected = {
             "auth_status",
             "auth_login",
+            "auth_request_code",
+            "auth_verify_code",
             "auth_guest",
             "auth_logout",
             "browse_root",

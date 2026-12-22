@@ -4,11 +4,13 @@ Model Context Protocol (MCP) server for **INTellect** (`https://intellect.clubco
 
 ## Features
 
-- **Dual authentication modes** (no email OTP codes, no profile/password editing):
-  - **Unauthenticated / Guest mode** (default when no credentials are set): automatically obtains a Guest session via `POST /api/auth/guest` for public read access (browse, search, read materials, download files, view PRs, etc.).
-  - **Authenticated Password mode**: log in via environment variables (`INTELLECT_EMAIL` / `INTELLECT_PASSWORD` or `LOGIN` / `PASSWORD`) or dynamically at runtime via `auth_login(email, password)`. Automatically refreshes expired access tokens.
-- **105 MCP tools** covering the entire content management surface:
-  - **Auth & Discovery (9)**: `auth_status`, `auth_login`, `auth_guest`, `auth_logout`, `get_health`, `get_home`, `get_popular`, `get_leaderboard`, `search`
+- **Flexible authentication modes** (no profile/password editing):
+  - **Unauthenticated / Guest mode** (default when no credentials are set): automatically obtains a Guest session via `POST /api/auth/guest` for public read access (browse, search, read materials, download files, versions, annotations, etc.).
+  - **Password login**: log in via environment variables (`INTELLECT_EMAIL` / `INTELLECT_PASSWORD` or `LOGIN` / `PASSWORD`) or dynamically at runtime via `auth_login(email, password)`.
+  - **Email code login**: call `auth_request_code(email)` to receive an 8-character code by email, then `auth_verify_code(email, code)` to authenticate.
+  - Automatically refreshes expired access tokens.
+- **107 MCP tools** covering the entire content management surface:
+  - **Auth & Discovery (11)**: `auth_status`, `auth_login`, `auth_request_code`, `auth_verify_code`, `auth_guest`, `auth_logout`, `get_health`, `get_home`, `get_popular`, `get_leaderboard`, `search`
   - **Browse & Directories (14)**: `browse_root`, `browse_path`, `get_directory`, `get_directory_children`, `get_directory_path`, `get_directory_tree`, `resolve_directory_paths`, `check_directory_download`, `download_directory_zip`, `set_directory_color`, `set_directory_icon`, `like_directory`, `favourite_directory`, `unfavourite_directory`
   - **Materials (14)**: `get_material`, `get_material_text_content`, `save_material_text_content`, `get_material_download_url`, `download_material_file`, `list_material_attachments`, `list_material_versions`, `get_material_version`, `get_material_version_download_url`, `like_material`, `favourite_material`, `unfavourite_material`, `record_material_view`, `recalculate_material_thumbnail`
   - **Uploads & QCM (14)**: `get_upload_config`, `upload_file` (auto direct multipart or presigned PUT), `upload_text_as_file`, `upload_batch_zip`, `list_my_uploads`, `get_upload_status`, `get_upload_preview`, `cancel_upload`, `create_upload_group`, `get_qcm_limits`, `stage_qcm`, `get_staged_qcm`, `parse_moodle_xml`, `export_moodle_xml`
