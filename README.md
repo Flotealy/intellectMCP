@@ -100,6 +100,34 @@ uv run intellect-mcp --transport sse              # SSE transport
 
 > Both `INTELLECT_EMAIL`/`INTELLECT_PASSWORD` and `LOGIN`/`PASSWORD` environment variable pairs are supported. You can also omit credentials at startup and call `auth_login` later during a session.
 
+### Local clone configuration (Claude Desktop / Cursor / Antigravity)
+
+```json
+{
+  "mcpServers": {
+    "intellect": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/path/to/intellectMCP",
+        "run",
+        "intellect-mcp"
+      ]
+    }
+  }
+}
+```
+
+Or via the Antigravity CLI (`agy`):
+
+```bash
+# From local clone (uses .env in that folder if present)
+agy mcp add intellect -- uv --directory /path/to/intellectMCP run intellect-mcp
+
+# Or directly via uvx (Guest mode)
+agy mcp add intellect -- uvx --from git+https://github.com/Flotealy/intellectMCP.git intellect-mcp
+```
+
 ## Development & Testing
 
 ```bash
