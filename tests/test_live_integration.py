@@ -38,6 +38,12 @@ async def test_live_guest_mode_reads() -> None:
 
         qcm_limits = await client.get("/qcm/limits", skip_session=True)
         assert isinstance(qcm_limits, dict)
+
+        leaderboard = await client.get("/leaderboard/", params={"period": "month", "limit": 5})
+        assert "items" in leaderboard
+
+        popular = await client.get("/home/popular", params={"period": "today", "limit": 5})
+        assert isinstance(popular, (dict, list))
     finally:
         await client.aclose()
 

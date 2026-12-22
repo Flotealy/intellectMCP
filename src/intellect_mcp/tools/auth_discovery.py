@@ -60,11 +60,14 @@ def register(mcp: MCPServer, client: IntellectClient) -> None:
 
     @mcp.tool()
     async def get_popular(
-        period: str = "all",
+        period: str = "today",
         limit: int = 20,
         offset: int = 0,
     ) -> Any:
-        """Fetch popular items on INTellect (GET /api/home/popular)."""
+        """Fetch popular items on INTellect (GET /api/home/popular).
+
+        `period` must be 'today' or '14d' (default: 'today').
+        """
         return await client.get(
             "/home/popular",
             params={
@@ -76,13 +79,14 @@ def register(mcp: MCPServer, client: IntellectClient) -> None:
 
     @mcp.tool()
     async def get_leaderboard(
-        period: str = "all",
+        period: str = "month",
         academic_year: str | None = None,
         page: int = 1,
         limit: int = 20,
     ) -> Any:
         """Fetch the INTellect contributor leaderboard (GET /api/leaderboard/).
 
+        `period` must be 'month', 'semester', or 'all_time' (default: 'month').
         `academic_year` can be '1A', '2A', or '3A+'.
         """
         return await client.get(
